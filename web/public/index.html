@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realm Square · 렐름 스퀘어</title>
+<meta name="description" content="그노랜드 한국 비공식 팬 커뮤니티 허브 · Unofficial Korean fan community hub for gno.land">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="banner" data-i18n="banner">비공식 팬 커뮤니티 · 투자 조언이 아니며 모든 판단은 본인 책임입니다</div>
+<header>
+  <div class="brand">🏛️ <b>Realm Square</b> <span class="muted">렐름 스퀘어</span></div>
+  <nav id="tabs">
+    <button data-tab="home" data-i18n="tab_home">홈</button>
+    <button data-tab="guide" data-i18n="tab_guide">지갑 연결</button>
+    <button data-tab="quest" data-i18n="tab_quest">출석</button>
+    <button data-tab="contest" data-i18n="tab_contest">대회</button>
+    <button data-tab="meetup" data-i18n="tab_meetup">밋업</button>
+    <button data-tab="me" data-i18n="tab_me">내 정보</button>
+    <button data-tab="admin" id="adminTab" hidden data-i18n="tab_admin">관리자</button>
+  </nav>
+  <button id="lang" class="ghost">EN</button>
+</header>
+<div id="deployNote" class="note warn" hidden data-i18n="not_deployed">렐름 배포 전입니다. 온체인 기능(출석·대회·밋업)은 배포 후에 켜집니다.</div>
+<main id="view"></main>
+<footer>
+  <span data-i18n="footer">Realm Square는 그노랜드 팀과 관계없는 팬 프로젝트입니다. 지갑의 개인키·시드 문구는 절대 묻지 않습니다.</span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

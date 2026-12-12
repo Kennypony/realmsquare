@@ -1,0 +1,15 @@
+{
+  "name": "realm-square",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Realm Square (렐름 스퀘어) — unofficial Korean fan community hub for gno.land",
+  "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/lib.test.js test/server.test.js test/vercel.test.js"
+  },
+  "license": "MIT"
+}

@@ -31,6 +31,7 @@ function fakeChain() {
     if (url.endsWith('/status')) return { result: { sync_info: { latest_block_height: '123456', latest_block_time: '2026-12-12T00:00:00Z' } } }
     if (url.includes('coins.llama.fi/prices')) return { coins: { 'coingecko:gno-land': { price: 0.5 } } }
     if (url.includes('coins.llama.fi/chart')) return { coins: { 'coingecko:gno-land': { prices: [{ timestamp: 1700000000, price: 0.4 }, { timestamp: 1700086400, price: 0.45 }] } } }
+    if (url.includes('publish.twitter.com/oembed') && url.includes('2131712108471660622')) return { author_name: 'gno.land', html: '<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Hello &amp; welcome<br>to gno.land <a href="https://t.co/x">pic.twitter.com/abc</a><script>alert(1)</script></p>&mdash; gno.land (@_gnoland) <a href="https://twitter.com/_gnoland/status/2131712108471660622">December 12, 2026</a></blockquote>' }
     if (url.includes('/blockchain?')) return { result: { block_metas: [{ header: { height: '123455', time: '2026-12-12T00:00:00Z', num_txs: '2' } }, { header: { height: '123456', time: '2026-12-12T00:00:05Z', num_txs: '0' } }] } }
     throw new Error('offline in test: ' + url)
   }
@@ -143,6 +144,13 @@ test('대시보드: 실패한 출처는 no_data 로, 성공한 출처는 값과 
   t.after(s.close)
   const d = await s.call('/api/dashboard')
   assert.equal(d.status, 200)
+  // 공식 X: 기본 글 두 개를 최신순으로, 읽힌 글은 글자만, 못 읽은 글은 no_data(링크 카드)
+  assert.deepEqual(d.body.xTimeline, ['https://x.com/_gnoland/status/2131712108471660622', 'https://x.com/_gnoland/status/2131425976332730521'])
+  assert.equal(d.body.xPosts[0].status, 'ok')
+  assert.equal(d.body.xPosts[0].data.text, 'Hello & welcome\nto gno.land alert(1)')
+  assert.equal(d.body.xPosts[0].data.date, 'December 12, 2026')
+  assert.equal(d.body.xPosts[1].status, 'no_data')
+  assert.equal(d.body.xPosts[1].url, 'https://x.com/_gnoland/status/2131425976332730521')
   assert.equal(d.body.price.status, 'ok')
   assert.equal(d.body.price.data.usd, 0.5)
   assert.ok(d.body.price.updatedAt)

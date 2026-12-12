@@ -35,7 +35,7 @@ const T = {
     recovery_once: '복구 코드는 지금 한 번만 보여 드립니다. 비밀번호를 잊었을 때 필요하니 꼭 적어 두세요.',
     wallet: '지갑', none: '없음', save: '저장', done: '완료되었습니다', tx_sent: '트랜잭션이 기록되었습니다',
     onchain_page: '온체인 화면 열기',
-    hero_kicker: '그노랜드 한국 팬 광장', hero_sub: '출석 도장 찍고, 대회에 나가고, 밋업에서 배지를 받는 곳. 지갑 서명은 언제나 내 Adena 에서 직접 합니다.',
+    hero_sub: '출석 도장 찍고, 대회에 나가고, 밋업에서 배지를 받는 곳.', hero_sign: '지갑 서명은 언제나 내 Adena 에서 직접 합니다.',
     hero_cta: '지갑 연결하고 시작하기', go_quest: '오늘 출석하기', go_contest: '대회 보러 가기',
     quest_sub: '매일 한 번, 광장 게시판에 도장을 찍어요', contest_sub: '광장 무대에서 열리는 커뮤니티 대회', meetup_sub: '팬 모임에 오면 받는 출석 배지',
     guide_sub: '처음이라면 여기부터 천천히', me_sub: '내 계정과 받은 배지', admin_sub: '관리자 도구',
@@ -46,7 +46,7 @@ const T = {
     avg_block: '평균 블록 시간', sec: '초', d: '일', high: '최고', low: '최저', period_change: '기간 변화', block_txs: '거래',
     ex_avg: '평균가', ex_spread: '거래소 간 차이', volume: '24시간 거래대금', live: '실시간',
     news: '그노랜드 소식', blog_short: '공식 블로그 (온체인)', releases: '개발 릴리스 (GitHub)', read: '읽기',
-    x_title: '공식 X 타임라인', x_fallback: 'X는 로그인하지 않은 방문자에게 타임라인을 안 보여 줄 때가 있어요. 그럴 땐 아래 버튼으로 바로 보실 수 있습니다.', x_picked: '운영진이 고른 글',
+    x_title: '공식 X 최신 글', x_open: 'X에서 이 글 보기', x_noload: '글 내용을 불러오지 못했어요. 아래 버튼으로 X에서 바로 보실 수 있어요.', x_latest: '최신 글',
     channels: '공식 채널', ecosystem: '생태계', channels_src: '공식 채널 주소는 gno.land 공식 링크 페이지에 실린 것만 모았습니다.',
     ch_web: '공식 웹사이트', ch_x: '새 소식', ch_discord: '커뮤니티 채팅', ch_youtube: '영상', ch_github: '소스 코드', ch_docs: '개발 문서', ch_blog: '온체인 블로그', ch_play: '온라인 코드 편집기', ch_scan: '블록 탐색기', ch_adena: '지갑', ch_gnoswap: '탈중앙 거래소',
     board_title: '나의 출석판 · 최근 2주', board_count: '오늘 출석', people: '명', board_need: '지갑을 연결하고 회원 등록을 하면 여기에 출석 도장이 찍혀요.', checked_today: '오늘 출석 완료',
@@ -77,7 +77,7 @@ const T = {
     recovery_once: 'This recovery code is shown only once. Write it down; you need it if you forget your password.',
     wallet: 'Wallet', none: 'None', save: 'Save', done: 'Done', tx_sent: 'Transaction recorded',
     onchain_page: 'Open on-chain page',
-    hero_kicker: 'A fan square for Korean gno.land users', hero_sub: 'Check in, join contests and collect meetup badges. Every signature happens in your own Adena wallet.',
+    hero_sub: 'Check in, join contests and collect meetup badges.', hero_sign: 'Every signature happens in your own Adena wallet.',
     hero_cta: 'Connect a wallet to start', go_quest: 'Check in today', go_contest: 'See contests',
     quest_sub: 'Stamp the square notice board once a day', contest_sub: 'Community contests on the town stage', meetup_sub: 'Attendance badges from fan meetups',
     guide_sub: 'New here? Start step by step', me_sub: 'Your account and badges', admin_sub: 'Admin tools',
@@ -88,7 +88,7 @@ const T = {
     avg_block: 'Avg block time', sec: 's', d: 'D', high: 'High', low: 'Low', period_change: 'Change', block_txs: 'txs',
     ex_avg: 'Average', ex_spread: 'Spread', volume: '24h volume', live: 'Live',
     news: 'gno.land news', blog_short: 'Official blog (on-chain)', releases: 'Releases (GitHub)', read: 'Read',
-    x_title: 'Official X timeline', x_fallback: 'X sometimes hides timelines from logged-out visitors. Use the button below to open it directly.', x_picked: 'Picked by admins',
+    x_title: 'Latest from official X', x_open: 'Open this post on X', x_noload: 'Could not load the post text. Use the button to open it on X.', x_latest: 'Latest',
     channels: 'Official channels', ecosystem: 'Ecosystem', channels_src: 'Official channel addresses come only from the gno.land official links page.',
     ch_web: 'Official website', ch_x: 'Updates', ch_discord: 'Community chat', ch_youtube: 'Videos', ch_github: 'Source code', ch_docs: 'Developer docs', ch_blog: 'On-chain blog', ch_play: 'Online editor', ch_scan: 'Block explorer', ch_adena: 'Wallet', ch_gnoswap: 'DEX',
     board_title: 'My check-in board · last 2 weeks', board_count: 'Checked in today', people: '', board_need: 'Connect a wallet and register to collect stamps here.', checked_today: 'Checked in today',
@@ -132,7 +132,7 @@ const badgeImg = (label) => el('div', { class: 'badge' }, el('img', { src: 'img/
 async function myBadges() {
   if (!me?.wallet) return card(t('my_badges'), empty(me ? t('need_wallet') : t('need_login')))
   try {
-    const s = await api('/api/onchain/me')
+    const s = await apiCached('/api/onchain/me')
     const ids = (s.badges || []).filter(Boolean)
     return card(t('my_badges'), ids.length ? el('div', { class: 'badges' }, ids.map((id) => badgeImg(`${t('event_no')} #${id}`))) : empty(t('no_badges')))
   } catch (e) { return card(t('my_badges'), empty(t('no_data') + ': ' + e.message, 'warn')) }
@@ -140,6 +140,23 @@ async function myBadges() {
 const ago = (ms) => (ms ? new Date(ms).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US') : '')
 const num = (n, d = 4) => (typeof n === 'number' && isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: d }) : t('no_data'))
 const usd = (n) => (typeof n === 'number' && isFinite(n) ? '$' + num(n, n < 1 ? 5 : 2) : t('no_data'))
+
+// 같은 화면을 다시 열 때 기다리지 않도록 읽기 결과를 잠깐(기본 60초) 기억한다
+const apiMemo = new Map()
+function apiCached(path, ttl = 60_000) {
+  const m = apiMemo.get(path)
+  if (m && Date.now() - m.at < ttl) return m.p
+  const p = api(path).catch((e) => { apiMemo.delete(path); throw e })
+  apiMemo.set(path, { p, at: Date.now() })
+  return p
+}
+const forgetApi = (prefix) => { for (const k of apiMemo.keys()) if (k.startsWith(prefix)) apiMemo.delete(k) }
+// 느린 부분은 자리만 먼저 그려 두고, 다 읽히면 그 자리를 채운다
+function lazy(make, h = 160) {
+  const slot = el('div', { class: 'lazy', style: `min-height:${h}px` }, el('div', { class: 'chart-loading', style: `height:${h}px` }))
+  Promise.resolve().then(make).then((node) => slot.replaceWith(...[].concat(node || []))).catch((e) => slot.replaceWith(card(null, empty(t('no_data') + ': ' + e.message, 'warn'))))
+  return slot
+}
 
 async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(path, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined })
@@ -190,7 +207,7 @@ const stripDisclaimer = (m) => String(m || '').split('\n').filter((l) => !/^>\s*
 async function realmCard(name, path = '') {
   const box = card(null, msg('…'))
   try {
-    const r = await api(`/api/realm/${name}?path=${encodeURIComponent(path)}`)
+    const r = await apiCached(`/api/realm/${name}?path=${encodeURIComponent(path)}`)
     box.replaceChildren()
     if (!r.deployed) { box.append(empty(t('not_deployed'), 'warn')); return box }
     box.append(md(stripDisclaimer(r.markdown)), r.webUrl ? el('a', { href: r.webUrl, target: '_blank', rel: 'noopener' }, t('onchain_page') + ' ↗') : '')
@@ -398,22 +415,45 @@ function newsSection(d) {
       card(t('releases'), rel, d.releases ? msg(`${t('source')}: ${d.releases.source} · ${t('updated')}: ${ago(d.releases.updatedAt)}`) : null)))
 }
 
-// 공식 X: X 가 제공하는 임베드 타임라인 위젯을 쓴다 (페이지를 긁어 오지 않는다)
-function xSection(d) {
-  const box = el('div', { class: 'x-embed' },
-    el('a', { class: 'twitter-timeline', href: 'https://twitter.com/_gnoland', 'data-theme': 'dark', 'data-height': '520', 'data-chrome': 'noheader nofooter transparent', 'data-dnt': 'true', 'data-lang': lang }, '@_gnoland'))
-  const note = el('p', { class: 'muted', hidden: true }, t('x_fallback'))
-  const picked = d.xTimeline?.length ? [el('h4', {}, t('x_picked')), el('ul', { class: 'x-picked' }, d.xTimeline.map((u) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener' }, u.replace('https://', '')))))] : null
-  const showNote = () => { if (!box.querySelector('iframe') || box.querySelector('iframe').offsetHeight < 120) note.hidden = false }
-  const go = () => { try { window.twttr?.widgets?.load(box) } catch {} }
-  if (!document.getElementById('x-wjs')) {
+// 공식 X: 서버가 X 공식 oEmbed 로 읽은 글을 카드로 먼저 보여 주고(빈 칸이 생기지 않게),
+// X 위젯이 뜨면 그 자리에 진짜 게시물을 띄운다. X 페이지를 긁어 오지 않는다.
+let twttrWait = null
+function whenTwttr() {
+  if (twttrWait) return twttrWait
+  twttrWait = new Promise((resolve, reject) => {
+    if (window.twttr?.widgets) return resolve(window.twttr)
     const sc = document.createElement('script')
     sc.id = 'x-wjs'; sc.async = true; sc.src = 'https://platform.twitter.com/widgets.js'; sc.charset = 'utf-8'
-    sc.onload = go; sc.onerror = showNote
+    sc.onload = () => (window.twttr?.ready ? window.twttr.ready(resolve) : reject(new Error('no twttr')))
+    sc.onerror = () => reject(new Error('widgets.js blocked'))
     document.head.append(sc)
-  } else setTimeout(go, 0)
-  setTimeout(showNote, 8000)
-  return card(t('x_title'), box, note, el('a', { class: 'btn-link', href: 'https://x.com/_gnoland', target: '_blank', rel: 'noopener' }, `@_gnoland · ${t('x_more')} ↗`), picked)
+    setTimeout(() => reject(new Error('timeout')), 10000)
+  })
+  return twttrWait
+}
+function xSection(d) {
+  const posts = (d.xPosts?.length ? d.xPosts : (d.xTimeline || []).map((url) => ({ url, status: 'no_data' }))).slice(0, 3)
+  const item = (p, i) => {
+    const ok = p.status === 'ok' && p.data?.text
+    const id = (String(p.url).match(/\/status\/(\d+)/) || [])[1]
+    const fb = el('a', { class: 'x-post', href: p.url, target: '_blank', rel: 'noopener' },
+      el('div', { class: 'x-post-head' }, el('span', { class: 'x-avatar' }, 'X'),
+        el('div', { class: 'x-who' }, el('b', {}, ok ? p.data.author : 'gno.land'), el('small', {}, '@_gnoland')),
+        i === 0 ? el('span', { class: 'pill gold' }, t('x_latest')) : null),
+      el('p', { class: 'x-text' + (ok ? '' : ' muted') }, ok ? p.data.text : t('x_noload')),
+      el('div', { class: 'x-foot' }, el('span', { class: 'muted' }, ok ? p.data.date : ''), el('span', { class: 'news-go' }, t('x_open') + ' ↗')))
+    const host = el('div', { class: 'x-live' })
+    const slot = el('div', { class: 'x-slot' }, fb, host)
+    if (id) {
+      whenTwttr().then((tw) => tw.widgets.createTweet(id, host, { theme: 'dark', dnt: true, lang, conversation: 'none', align: 'center' }))
+        .then((node) => { if (node) { fb.remove(); host.classList.add('on') } else host.remove() })
+        .catch(() => host.remove())
+    }
+    return slot
+  }
+  return card(t('x_title'),
+    posts.length ? el('div', { class: 'x-list' }, posts.map(item)) : null,
+    el('a', { class: 'btn-link', href: 'https://x.com/_gnoland', target: '_blank', rel: 'noopener' }, `@_gnoland · ${t('x_more')} ↗`))
 }
 
 const GLYPH = { web: 'G', x: 'X', discord: 'D', youtube: '▶', github: '{ }', docs: '≡', blog: '✎', play: '▷', scan: '⌕', adena: 'A', gnoswap: '⇄' }
@@ -435,7 +475,8 @@ async function checkinBoard(fresh = false) {
   let data = null, stats = null, note = null
   if (me?.wallet) {
     try {
-      const [b, s] = await Promise.all([api('/api/onchain/board' + (fresh ? '?fresh=1' : '')), api('/api/onchain/me')])
+      if (fresh) forgetApi('/api/onchain/')
+      const [b, s] = await Promise.all([apiCached('/api/onchain/board' + (fresh ? '?fresh=1' : '')), apiCached('/api/onchain/me')])
       data = b; stats = s
     } catch (e) { note = msg(`${t('check_needed')}: ${e.message}`, 'warn') }
   } else note = msg(me ? t('board_need') : t('need_login'), 'warn')
@@ -472,16 +513,19 @@ const views = {
     const hero = el('section', { class: 'hero' },
       el('img', { class: 'bg', src: 'img/hero-square.webp', srcset: 'img/hero-square-sm.webp 820w, img/hero-square.webp 1600w', sizes: '(max-width: 1020px) 100vw, 980px', alt: '' }),
       el('div', { class: 'hero-body' },
-        el('span', { class: 'hero-kicker' }, t('hero_kicker')),
         el('h1', {}, 'Realm Square', el('span', { class: 'ko' }, '렐름 스퀘어')),
-        el('p', {}, t('hero_sub')),
+        el('p', {}, t('hero_sub'), el('br'), el('span', { class: 'hero-sign' }, t('hero_sign'))),
         el('div', { class: 'row' },
           el('button', { class: 'primary', onclick: () => goTab('guide') }, t('hero_cta')),
           el('button', { onclick: () => goTab('quest') }, t('go_quest')),
           el('button', { onclick: () => goTab('contest') }, t('go_contest')))))
-    let d
-    try { d = await api('/api/dashboard') } catch (e) { return [hero, card(t('price'), empty(t('no_data') + ': ' + e.message, 'warn')), channelsSection(null)] }
-    return [hero, marketSection(d), exchangeSection(d), newsSection(d), xSection(d), channelsSection(d), await realmCard('members')]
+    // 큰 그림은 바로 보여 주고, 시세·소식은 읽히는 대로 채운다
+    const rest = lazy(async () => {
+      let d
+      try { d = await apiCached('/api/dashboard') } catch (e) { return [card(t('price'), empty(t('no_data') + ': ' + e.message, 'warn')), channelsSection(null)] }
+      return [marketSection(d), exchangeSection(d), newsSection(d), xSection(d), channelsSection(d), lazy(() => realmCard('members'), 120)]
+    }, 520)
+    return [hero, rest]
   },
 
   async guide() {
@@ -496,7 +540,7 @@ const views = {
   },
 
   async quest() {
-    return [scene('calendar', t('tab_quest'), t('quest_sub'), 'checkin-board'), await checkinBoard(), await realmCard('quest')]
+    return [scene('calendar', t('tab_quest'), t('quest_sub'), 'checkin-board'), lazy(() => checkinBoard(), 380), lazy(() => realmCard('quest'), 140)]
   },
 
   async _contestLive() {
@@ -546,9 +590,9 @@ const views = {
     return [
       scene('people', t('tab_meetup'), t('meetup_sub')),
       card(t('meetup_title'), el('div', { class: 'badge-hero' }, el('img', { src: 'img/meetup-badge.webp', alt: '', width: '110', height: '110' }), el('div', {}, msg(t('badge_hint')), msg(t('fan_meetup'), 'warn'))), el('label', {}, t('event_id')), idIn, el('label', {}, t('code')), codeIn,
-        actionButton(t('attend'), async () => { await callRealm('meetup', 'Attend', [Number(idIn.value), codeIn.value.trim()]); codeIn.value = ''; return t('tx_sent') })),
-      await myBadges(),
-      await realmCard('meetup'),
+        actionButton(t('attend'), async () => { await callRealm('meetup', 'Attend', [Number(idIn.value), codeIn.value.trim()]); codeIn.value = ''; forgetApi('/api/onchain/'); forgetApi('/api/realm/meetup'); return t('tx_sent') })),
+      lazy(() => myBadges(), 140),
+      lazy(() => realmCard('meetup'), 140),
     ]
   },
 
@@ -562,7 +606,7 @@ const views = {
       el('div', { class: 'row' },
         actionButton(t('save'), async () => { me = (await api('/api/me', { method: 'PATCH', body: { nickname: nick.value, telegram: tg.value } })).user }),
         el('button', { onclick() { token = ''; me = null; store.del('rs_token'); render() } }, t('logout'))),
-      msg('※ 렐름의 닉네임은 members.UpdateProfile 로 따로 바꿉니다 · On-chain nickname changes via members.UpdateProfile')), await myBadges()]
+      msg('※ 렐름의 닉네임은 members.UpdateProfile 로 따로 바꿉니다 · On-chain nickname changes via members.UpdateProfile')), lazy(() => myBadges(), 140)]
   },
 
   async admin() {
@@ -598,8 +642,10 @@ const views = {
       codesPre))
 
     const tw = el('textarea', { rows: '3', placeholder: 'https://x.com/_gnoland/status/...' })
-    v.push(card('홈에 보여 줄 공식 X 글 (수집하지 않고 관리자가 고름)', tw,
-      actionButton('저장', async () => { const r = await api('/api/admin/featured-tweets', { method: 'POST', body: { urls: tw.value.split(/\s+/).filter(Boolean) } }); return `${r.urls.length}개 저장` }, '')))
+    apiCached('/api/dashboard').then((d) => { if (!tw.value) tw.value = (d.xTimeline || []).join('\n') }).catch(() => {})
+    v.push(card('홈에 보여 줄 공식 X 글 (최신순으로 최대 3개 표시)',
+      msg('X 글 주소를 한 줄에 하나씩 넣으세요. X 공식 oEmbed 로 글 내용을 읽어 카드로 보여 주고, 위젯이 뜨면 진짜 게시물로 바뀝니다. 비우고 저장하면 기본 글로 돌아갑니다.'), tw,
+      actionButton('저장', async () => { const r = await api('/api/admin/featured-tweets', { method: 'POST', body: { urls: tw.value.split(/\s+/).filter(Boolean) } }); forgetApi('/api/dashboard'); return `${r.urls.length}개 저장` }, '')))
 
     try {
       const { users } = await api('/api/admin/users')
@@ -612,18 +658,27 @@ const views = {
 }
 
 function registerFlow() {
-  const box = el('div')
-  box.append(actionButton(t('register'), async () => {
+  // 서명 → 확인 두 버튼을 한 줄에, 결과는 그 아래 한 줄에 보여 준다
+  const out = el('p', { class: 'muted flow-out' })
+  const run = (b, fn) => async () => {
+    b.disabled = true; out.className = 'muted flow-out'; out.textContent = '…'
+    try { out.textContent = await fn(); out.className = 'ok flow-out' } catch (e) { out.textContent = e.message; out.className = 'bad flow-out' }
+    b.disabled = false
+  }
+  const sign = el('button', { class: 'primary' }, t('register'))
+  const check = el('button', {}, t('verify'))
+  sign.onclick = run(sign, async () => {
     const n = await api('/api/wallet/nonce', { method: 'POST' })
     await callRealm('members', 'Register', n.args)
-    box.dataset.nonce = n.nonce
     return t('tx_sent') + ' → ' + t('verify')
-  }), actionButton(t('verify'), async () => {
+  })
+  check.onclick = run(check, async () => {
     const addr = walletAddr || (await connectWallet())
     me = (await api('/api/wallet/verify', { method: 'POST', body: { address: addr } })).user
+    forgetApi('/api/onchain/')
     return `${t('connected')}: ${me.wallet}`
-  }, ''))
-  return box
+  })
+  return el('div', { class: 'flow' }, el('div', { class: 'btn-row' }, sign, el('span', { class: 'flow-arrow', 'aria-hidden': 'true' }, '→'), check), out)
 }
 
 function authForms() {
@@ -672,5 +727,12 @@ window.addEventListener('hashchange', () => { current = location.hash.slice(1); 
 ;(async () => {
   try { cfg = await api('/api/config') } catch { cfg = { deployed: false, chainId: 'onyx-1' } }
   if (token) { try { me = (await api('/api/me')).user } catch { token = ''; store.del('rs_token') } }
-  render()
+  await render()
+  // 다른 탭에서 쓸 자료를 한가할 때 미리 읽어 둔다 (출석·밋업 탭이 바로 뜨게)
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200))
+  idle(() => {
+    if (!cfg?.deployed) return
+    ;['quest', 'meetup'].forEach((n) => apiCached(`/api/realm/${n}?path=`).catch(() => {}))
+    if (me?.wallet) { apiCached('/api/onchain/me').catch(() => {}); apiCached('/api/onchain/board').catch(() => {}) }
+  })
 })()

@@ -144,4 +144,36 @@ async function gnoReleases(fetcher = getJson) {
   } catch (e) { return fail('GitHub gnolang/gno releases', e) }
 }
 
-module.exports = { gnotPrice, exchangeTickers, koreanListings, gnoswapTvl, gnotPriceHistory, gnoswapTvlHistory, parseReleases, gnoReleases, EXCHANGES }
+// 공식 X 글: X 가 공개로 제공하는 oEmbed(publish.twitter.com)로 글 하나를 읽는다. 페이지를 긁지 않는다.
+const X_POST_RE = /^https:\/\/(x|twitter)\.com\/_gnoland\/status\/(\d{1,25})$/
+const X_DEFAULT_POSTS = ['https://x.com/_gnoland/status/2131712108471660622', 'https://x.com/_gnoland/status/2131425976332730521']
+// X 글 번호는 시간이 갈수록 커진다: 번호가 큰 글이 최신
+const xNewestFirst = (urls) => [...new Set(urls)].filter((u) => X_POST_RE.test(u))
+  .sort((a, b) => { const x = BigInt(a.match(X_POST_RE)[2]), y = BigInt(b.match(X_POST_RE)[2]); return x > y ? -1 : x < y ? 1 : 0 })
+function decodeHtml(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, (m, n) => { const c = Number(n); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : '' })
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => { const c = parseInt(n, 16); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : '' })
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&mdash;/g, '—').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+}
+// oEmbed html 에서 글자만 뽑는다 (태그는 모두 버리고, 화면에는 글자로만 넣는다)
+function parseXOembed(j, url) {
+  const html = String(j?.html || '')
+  const p = html.match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1] || ''
+  const text = decodeHtml(p.replace(/<br\s*\/?>/gi, '\n').replace(/<a [^>]*>\s*pic\.(twitter|x)\.com\/\S+?\s*<\/a>/gi, '').replace(/<[^>]+>/g, '')).replace(/[ \t]+\n/g, '\n').trim()
+  const anchors = [...html.matchAll(/<a [^>]*>([^<]{4,40})<\/a>/g)]
+  const date = anchors.length ? decodeHtml(anchors[anchors.length - 1][1]).trim() : ''
+  return { url, id: url.match(X_POST_RE)?.[2] || null, text: text.slice(0, 600), date: /\d{4}/.test(date) ? date : '', author: String(j?.author_name || 'gno.land').slice(0, 60) }
+}
+async function xPost(fetcher = getJson, url) {
+  const src = 'X oEmbed (publish.twitter.com)'
+  if (!X_POST_RE.test(url)) return { ...fail(src, 'bad url'), url }
+  try {
+    const j = await fetcher(`https://publish.twitter.com/oembed?url=${encodeURIComponent(url)}&omit_script=1&dnt=true&hide_thread=true`)
+    const d = parseXOembed(j, url)
+    if (!d.text) throw new Error('empty post')
+    return { ...ok(d, src), url }
+  } catch (e) { return { ...fail(src, e), url } }
+}
+
+module.exports = { gnotPrice, exchangeTickers, koreanListings, gnoswapTvl, gnotPriceHistory, gnoswapTvlHistory, parseReleases, gnoReleases, EXCHANGES, X_POST_RE, X_DEFAULT_POSTS, xNewestFirst, parseXOembed, xPost }

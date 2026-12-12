@@ -11,6 +11,7 @@ const A = require('./lib/auth')
 const G = require('./lib/gno')
 const M = require('./lib/market')
 const S = require('./lib/score')
+const { getJson } = require('./lib/http')
 const IDX = require('./lib/indexer')
 
 // 공식 채널: gno.land 온체인 링크 페이지(r/gnoland/pages:p/links)에 실린 주소만 쓴다.
@@ -92,10 +93,20 @@ function createApp({ db, deps = {} } = {}) {
   }
 
   // 간단한 캐시 (DB): 외부 API 는 90초~5분 주기로만 호출
+  // 1) 서버 메모리(같은 인스턴스 안에서 가장 빠름) 2) DB 3) 실제 호출. 실패도 잠깐(20초) 기억해서
+  //    응답 없는 RPC 를 화면마다 다시 기다리지 않게 한다.
+  const mem = new Map()
+  const FAIL_TTL = 20_000
   async function cached(key, ttlMs, fn) {
+    const now = Date.now()
+    const m = mem.get(key)
+    if (m && now - m.at < (m.err ? FAIL_TTL : ttlMs)) { if (m.err) throw m.err; return m.v }
     const row = await db.get('SELECT value, updated_at FROM cache WHERE key=?', key)
-    if (row && Date.now() - row.updated_at < ttlMs) return JSON.parse(row.value)
-    const v = await fn()
+    if (row && now - row.updated_at < ttlMs) { const v = JSON.parse(row.value); mem.set(key, { v, at: row.updated_at }); return v }
+    let v
+    try { v = await fn() } catch (e) { mem.set(key, { err: e, at: Date.now() }); throw e }
+    mem.set(key, { v, at: Date.now() })
+    if (mem.size > 500) mem.delete(mem.keys().next().value)
     await db.run('INSERT INTO cache (key, value, updated_at) VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at', key, JSON.stringify(v), Date.now())
     return v
   }
@@ -105,9 +116,11 @@ function createApp({ db, deps = {} } = {}) {
   const hasIndexer = !!(deps.indexer ?? config.activity.indexer)
   const indexerUrl = deps.indexer ?? config.activity.indexer
   const rpc = config.activity.rpc
+  // 테스트넷 RPC 는 5초 안에 답이 없으면 포기한다 (화면이 오래 멈추지 않게)
+  const rpcFetch = fetcher || ((url, opts = {}) => getJson(url, { timeout: 5000, ...opts }))
   async function qe(pkgKey, expr) {
     if (!realms) throw Object.assign(new Error('렐름이 아직 배포되지 않았습니다 (GNO_NAMESPACE 미설정)'), { status: 503 })
-    return G.qeval(rpc, realms[pkgKey], expr, fetcher)
+    return G.qeval(rpc, realms[pkgKey], expr, rpcFetch)
   }
 
   // ---------- 라우트 ----------
@@ -127,7 +140,15 @@ function createApp({ db, deps = {} } = {}) {
         }).catch((e) => ({ status: 'no_data', source: 'r/gnoland/blog', error: e.message, updatedAt: Date.now() })),
         M.gnoReleases(fetcher),
       ])
-      return { price, exchanges, korea, gnoswap, block, blog, releases, links: OFFICIAL_LINKS, linksSource: LINKS_SOURCE, xTimeline: await db.getSetting('featured_tweets', []), generatedAt: Date.now() }
+      // 공식 X 글: 관리자가 고른 글, 없으면 기본 글. 글마다 6시간 캐시, 못 읽으면 링크 카드로 보여 준다.
+      const picked = await db.getSetting('featured_tweets', [])
+      const xTimeline = M.xNewestFirst(picked.length ? picked : M.X_DEFAULT_POSTS).slice(0, 3)
+      const xPosts = await Promise.all(xTimeline.map((u) => cached('x:' + u, 6 * 3600_000, async () => {
+        const r = await M.xPost(fetcher, u)
+        if (r.status !== 'ok') throw Object.assign(new Error(r.error || 'no_data'), { soft: r })
+        return r
+      }).catch((e) => e.soft || { status: 'no_data', source: 'X oEmbed', url: u, error: e.message, updatedAt: Date.now() })))
+      return { price, exchanges, korea, gnoswap, block, blog, releases, links: OFFICIAL_LINKS, linksSource: LINKS_SOURCE, xTimeline, xPosts, generatedAt: Date.now() }
     })
     send(res, 200, data, { 'cache-control': 'public, max-age=60' })
   })
@@ -289,7 +310,7 @@ function createApp({ db, deps = {} } = {}) {
     if (!realms) return send(res, 200, { deployed: false, markdown: '' })
     const sub = new URL(req.url, 'http://local').searchParams.get('path') || ''
     if (!/^[A-Za-z0-9/_\-]{0,80}$/.test(sub)) return err(res, 400, '잘못된 경로입니다')
-    const md = await cached(`render:${p.name}:${sub}`, 30_000, () => G.qrender(rpc, realms[p.name], sub, fetcher))
+    const md = await cached(`render:${p.name}:${sub}`, 30_000, () => G.qrender(rpc, realms[p.name], sub, rpcFetch))
     send(res, 200, { deployed: true, pkg: realms[p.name], path: sub, markdown: md, webUrl: `${config.activity.web}${realms[p.name].replace(/^gno\.land/, '')}${sub ? ':' + sub : ''}` })
   })
 
@@ -395,9 +416,10 @@ function createApp({ db, deps = {} } = {}) {
 
   on('POST', '/api/admin/featured-tweets', admin(async (req, res, p, me) => {
     const b = await body(req)
-    const list = (Array.isArray(b.urls) ? b.urls : []).map(String).filter((u) => /^https:\/\/(x|twitter)\.com\/_gnoland\/status\/\d+$/.test(u)).slice(0, 10)
+    const list = (Array.isArray(b.urls) ? b.urls : []).map((u) => String(u).trim().replace(/\?.*$/, '')).filter((u) => M.X_POST_RE.test(u)).slice(0, 10)
     await db.setSetting('featured_tweets', list)
     await db.run("DELETE FROM cache WHERE key='dashboard'")
+    mem.delete('dashboard')
     await db.log('admin', me.username, `주요 트윗 ${list.length}개 저장`)
     send(res, 200, { urls: list })
   }))

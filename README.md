@@ -27,7 +27,7 @@ A fan hub for the Korean gno.land community. Membership, daily check-ins, commun
 - **대회 점수는 검증 가능한 온체인 활동 중심**: 출석일×10 + 활동일×5 + 사용한 realm 수×5(최대 20) + 순거래량 보조점(하루 최대 10). 같은 풀 사고팔기는 상쇄, 거래가 과도한 주소는 검토 표시. 거래소 거래량 대회는 기본 꺼짐. / Activity-first scoring, wash trading cancels out, CEX volume contest off by default.
 - **서버는 보상을 송금하지 않습니다.** 결과 확정과 송금은 관리자가 지갑으로 직접 합니다. 보상: 커뮤니티 이벤트 보상, 현재 미정. / The server never sends rewards.
 - 데이터를 못 가져오면 숫자를 지어내지 않고 "데이터 없음"으로 표시합니다. / No fake numbers.
-- X(트위터)는 긁어 오지 않고 X 가 공식 제공하는 임베드 타임라인 위젯으로 @_gnoland 를 보여 줍니다(관리자가 고른 글 링크도 함께). 공식 블로그는 온체인 렐름 `r/gnoland/blog` 를 RPC 로, 개발 소식은 GitHub 가 공개한 gnolang/gno 릴리스 Atom 피드를 읽습니다. 홈 그래프(GNOT 가격·GnoSwap TVL)는 DefiLlama 공개 API, 최근 블록은 gno.land RPC 에서 읽기 전용으로 가져옵니다.
+- X(트위터)는 긁어 오지 않습니다. 관리자가 고른 @_gnoland 글 주소를 X 공식 oEmbed 로 읽어 최신순 카드로 보여 주고, X 위젯이 열리면 실제 게시물로 바꿉니다. 공식 블로그는 온체인 렐름 `r/gnoland/blog` 를 RPC 로, 개발 소식은 GitHub 가 공개한 gnolang/gno 릴리스 Atom 피드를 읽습니다. 홈 그래프(GNOT 가격·GnoSwap TVL)는 DefiLlama 공개 API, 최근 블록은 gno.land RPC 에서 읽기 전용으로 가져옵니다.
 - 공식 채널 주소는 gno.land 공식 링크 페이지(`r/gnoland/pages:p/links`)에 실린 것만 씁니다.
 - 비밀번호는 scrypt 해시, 로그인 토큰 서명 키는 서버 Secret 에만, 로그인 10회 실패 시 10분 잠금, 복구 코드는 해시만 저장.
 

@@ -316,3 +316,54 @@ pre.kv-val{margin:0;max-height:220px;font-size:12px;white-space:pre-wrap;overflo
   dl.kv dt{padding-top:2px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- 3차: 밝은 양피지 배경 (받은 무늬 그림을 그대로 깔고, 카드는 남색 그대로) ---------- */
+:root{--ink:#2f230f;--ink2:#6b5530;--shadow:0 10px 26px rgba(74,50,12,.22),0 2px 6px rgba(74,50,12,.14)}
+body{color:var(--ink);
+  background:
+    radial-gradient(900px 460px at 8% -8%,rgba(100,211,197,.28),transparent 62%),
+    radial-gradient(1000px 520px at 96% 0%,rgba(241,211,138,.5),transparent 64%),
+    radial-gradient(900px 600px at 50% 110%,rgba(240,182,90,.22),transparent 60%),
+    linear-gradient(180deg,#fffaf0 0%,#f8eed8 50%,#f1e2c2 100%);
+  background-attachment:fixed}
+body::before{opacity:.55}
+header,.hero,.scene,.card,.note,.stat-card,.chart-panel,.ch-tile,.coming,.tip,.x-post{color:var(--text)}
+header{background:rgba(16,27,49,.9)}
+.card{box-shadow:0 8px 22px rgba(74,50,12,.2),inset 0 1px 0 rgba(255,255,255,.05)}
+.sec-title{color:#3a2a0c;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.sec-title::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(180deg,var(--gold2),var(--gold3));box-shadow:0 0 0 3px rgba(217,178,92,.25)}
+.sec-title::after{background:linear-gradient(90deg,rgba(169,128,47,.7),transparent)}
+.channels>.sub-title{color:#8a6a26}
+main>p.muted,.channels>p.muted,main>.empty p{color:var(--ink2)}
+.channels>p.muted a{color:#1d7a70;font-weight:600}
+footer{color:var(--ink2);border-top-color:rgba(169,128,47,.35)}
+.footer-fan{color:#8a6a26}
+.board{box-shadow:0 12px 30px rgba(74,50,12,.28),inset 0 0 0 4px #f8e9c4,inset 0 0 40px rgba(138,106,38,.35)}
+.lazy{border-radius:16px;margin-bottom:14px;overflow:hidden}
+.lazy .chart-loading{background:linear-gradient(90deg,rgba(169,128,47,.08),rgba(169,128,47,.2),rgba(169,128,47,.08));background-size:200% 100%;border-radius:16px}
+
+/* 홈 큰 그림: 서명 안내는 다음 줄에 */
+.hero-sign{display:inline-block;margin-top:6px;font-size:14px;color:var(--gold2);font-weight:600}
+
+/* 회원 등록: 서명 → 확인 두 버튼을 한 줄에 */
+ol.steps li{display:block}
+.flow{display:flex;flex-direction:column;gap:4px}
+.btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flow-arrow{color:var(--gold);font-weight:700}
+.flow-out{margin:2px 0 0;min-height:1.2em;word-break:break-all}
+
+/* 공식 X 글 카드 */
+.x-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.x-slot{min-width:0}
+.x-post{display:flex;flex-direction:column;gap:10px;height:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+  background:radial-gradient(120% 80% at 100% 0%,rgba(100,211,197,.12),transparent 60%),rgba(12,21,39,.7);transition:border-color .15s,transform .15s}
+.x-post:hover{text-decoration:none;border-color:var(--gold);transform:translateY(-2px)}
+.x-post-head{display:flex;align-items:center;gap:10px}
+.x-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:#0b0b0b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.x-who{display:flex;flex-direction:column;line-height:1.2;margin-right:auto}
+.x-who b{font-size:14px}.x-who small{font-size:12px;color:var(--muted)}
+.x-text{margin:0;white-space:pre-line;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.x-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.x-live{height:0;overflow:hidden}
+.x-live.on{height:auto;overflow:visible}
+.x-live .twitter-tweet{margin:0 auto!important}

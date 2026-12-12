@@ -53,4 +53,17 @@ async function latestBlock(rpc, fetcher = getJson) {
   return { height: Number(s.latest_block_height), time: s.latest_block_time }
 }
 
-module.exports = { abciQuery, parseQeval, qeval, qrender, parseBlogList, latestBlock, q }
+// 최근 블록들의 시각·거래 수 (그래프용). tm2 RPC /blockchain 은 한 번에 최대 20개를 돌려준다.
+async function recentBlocks(rpc, fetcher = getJson, n = 20) {
+  const base = rpc.replace(/\/$/, '')
+  const { height } = await latestBlock(rpc, fetcher)
+  const j = await fetcher(`${base}/blockchain?minHeight=${Math.max(1, height - n + 1)}&maxHeight=${height}`)
+  const metas = j?.result?.block_metas || j?.result?.block_meta || []
+  const pts = metas.map((m) => ({ h: Number(m?.header?.height), t: Date.parse(m?.header?.time), v: Number(m?.header?.num_txs ?? 0) }))
+    .filter((p) => Number.isFinite(p.h) && Number.isFinite(p.t)).sort((a, b) => a.h - b.h)
+  if (pts.length < 2) throw new Error('blocks missing')
+  const avgSec = (pts[pts.length - 1].t - pts[0].t) / 1000 / (pts.length - 1)
+  return { points: pts, height, avgBlockSec: Math.round(avgSec * 10) / 10 }
+}
+
+module.exports = { abciQuery, parseQeval, qeval, qrender, parseBlogList, latestBlock, recentBlocks, q }

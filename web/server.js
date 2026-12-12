@@ -13,12 +13,22 @@ const M = require('./lib/market')
 const S = require('./lib/score')
 const IDX = require('./lib/indexer')
 
+// 공식 채널: gno.land 온체인 링크 페이지(r/gnoland/pages:p/links)에 실린 주소만 쓴다.
+// 생태계 항목은 각 서비스의 자기 도메인이다. (확인 2026-12-12)
 const OFFICIAL_LINKS = [
-  ['gno.land', 'https://gno.land'], ['Docs', 'https://docs.gno.land'], ['X @_gnoland', 'https://x.com/_gnoland'],
-  ['Discord', 'https://discord.com/invite/gnoland'], ['한국 텔레그램', 'https://t.me/join_gnoland_kr'], ['Adena', 'https://adena.app'],
-  ['GnoSwap', 'https://gnoswap.io'], ['Gnockpit', 'https://gnockpit.gno.land'], ['Status', 'https://status.gno.land'],
-  ['Faucet (testnet)', 'https://faucet.gno.land'],
+  { key: 'web', label: 'gno.land', url: 'https://gno.land', kind: 'official' },
+  { key: 'x', label: 'X @_gnoland', url: 'https://x.com/_gnoland', kind: 'official' },
+  { key: 'discord', label: 'Discord', url: 'https://discord.gg/gnoland', kind: 'official' },
+  { key: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@_gnoland', kind: 'official' },
+  { key: 'github', label: 'GitHub', url: 'https://github.com/gnolang/gno', kind: 'official' },
+  { key: 'docs', label: 'Docs', url: 'https://docs.gno.land/', kind: 'official' },
+  { key: 'blog', label: 'Blog', url: 'https://gno.land/r/gnoland/blog', kind: 'official' },
+  { key: 'play', label: 'Playground', url: 'https://play.gno.land', kind: 'official' },
+  { key: 'scan', label: 'GnoScan', url: 'https://gnoscan.io/', kind: 'official' },
+  { key: 'adena', label: 'Adena', url: 'https://adena.app', kind: 'ecosystem' },
+  { key: 'gnoswap', label: 'GnoSwap', url: 'https://gnoswap.io', kind: 'ecosystem' },
 ]
+const LINKS_SOURCE = 'https://gno.land/r/gnoland/pages:p/links'
 
 function createApp({ db, deps = {} } = {}) {
   const fetcher = deps.fetcher // 테스트에서 외부 호출을 가짜로 바꿀 때만 사용
@@ -108,16 +118,32 @@ function createApp({ db, deps = {} } = {}) {
 
   on('GET', '/api/dashboard', async (req, res) => {
     const data = await cached('dashboard', 120_000, async () => {
-      const [price, exchanges, korea, gnoswap, block, blog] = await Promise.all([
+      const [price, exchanges, korea, gnoswap, block, blog, releases] = await Promise.all([
         M.gnotPrice(fetcher), M.exchangeTickers(fetcher), M.koreanListings(fetcher), M.gnoswapTvl(fetcher),
         G.latestBlock(config.mainnet.rpc, fetcher).then((d) => ({ status: 'ok', source: 'gno.land RPC', data: d, updatedAt: Date.now() })).catch((e) => ({ status: 'no_data', source: 'gno.land RPC', error: e.message, updatedAt: Date.now() })),
         G.qrender(config.mainnet.rpc, 'gno.land/r/gnoland/blog', '', fetcher).then((md) => {
           const posts = G.parseBlogList(md)
           return posts.length ? { status: 'ok', source: 'r/gnoland/blog (on-chain)', data: posts, updatedAt: Date.now() } : { status: 'no_data', source: 'r/gnoland/blog', updatedAt: Date.now() }
         }).catch((e) => ({ status: 'no_data', source: 'r/gnoland/blog', error: e.message, updatedAt: Date.now() })),
+        M.gnoReleases(fetcher),
       ])
-      return { price, exchanges, korea, gnoswap, block, blog, links: OFFICIAL_LINKS, xTimeline: await db.getSetting('featured_tweets', []), generatedAt: Date.now() }
+      return { price, exchanges, korea, gnoswap, block, blog, releases, links: OFFICIAL_LINKS, linksSource: LINKS_SOURCE, xTimeline: await db.getSetting('featured_tweets', []), generatedAt: Date.now() }
     })
+    send(res, 200, data, { 'cache-control': 'public, max-age=60' })
+  })
+
+  // 홈 그래프: GNOT 가격 / GnoSwap TVL / 메인넷 최근 블록. 모두 읽기 전용, 못 받으면 no_data.
+  on('GET', '/api/chart/:kind', async (req, res, p) => {
+    const asked = Number(new URL(req.url, 'http://local').searchParams.get('days'))
+    const days = [7, 30, 90].includes(asked) ? asked : 30
+    let data
+    if (p.kind === 'price') data = await cached(`chart:price:${days}`, 600_000, () => M.gnotPriceHistory(fetcher, days))
+    else if (p.kind === 'tvl') data = await cached(`chart:tvl:${days}`, 600_000, () => M.gnoswapTvlHistory(fetcher, days))
+    else if (p.kind === 'block') {
+      data = await cached('chart:block', 30_000, () => G.recentBlocks(config.mainnet.rpc, fetcher)
+        .then((d) => ({ status: 'ok', source: 'gno.land RPC', data: { ...d, unit: 'txs' }, updatedAt: Date.now() }))
+        .catch((e) => ({ status: 'no_data', source: 'gno.land RPC', error: String(e.message).slice(0, 120), updatedAt: Date.now() })))
+    } else return err(res, 404, '없는 그래프입니다')
     send(res, 200, data, { 'cache-control': 'public, max-age=60' })
   })
 
@@ -228,6 +254,25 @@ function createApp({ db, deps = {} } = {}) {
       qe('quest', `StreakOf(${a})`), qe('meetup', `BadgesOf(${a})`), qe('members', `IsMember(${a})`),
     ])
     send(res, 200, { wallet: u.wallet, member, streak, best, total, badges: badges ? String(badges).split(',') : [] })
+  })
+
+  // 출석판: 최근 14일(한국 시간) 도장과 오늘 출석 인원. 렐름의 CheckInsBetween 을 하루씩 읽는다.
+  on('GET', '/api/onchain/board', async (req, res) => {
+    const u = await userOf(req)
+    if (!u) return err(res, 401, '로그인이 필요합니다')
+    if (!u.wallet) return send(res, 200, { wallet: null })
+    const fresh = new URL(req.url, 'http://local').searchParams.get('fresh') === '1'
+    const a = G.q(u.wallet)
+    const board = await cached(`board:${u.wallet}`, fresh ? 10_000 : 60_000, async () => {
+      const [[today]] = await Promise.all([qe('quest', 'Today()')])
+      const days = Array.from({ length: 14 }, (_, i) => today - 13 + i)
+      const [marks, [countToday]] = await Promise.all([
+        Promise.all(days.map((d) => qe('quest', `CheckInsBetween(${a}, ${d}, ${d})`).then(([n]) => Number(n) > 0))),
+        qe('quest', `CountOn(${today})`),
+      ])
+      return { today, days: days.map((d, i) => ({ day: d, on: marks[i] })), countToday: Number(countToday) || 0 }
+    })
+    send(res, 200, { wallet: u.wallet, ...board })
   })
 
   on('GET', '/api/contests/:id/leaderboard', async (req, res, p) => {
@@ -359,7 +404,7 @@ function createApp({ db, deps = {} } = {}) {
 
   // ---------- 정적 파일 ----------
   const PUB = path.join(__dirname, 'public')
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' }
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' }
   function serveStatic(req, res, url) {
     let p = decodeURIComponent(url.pathname)
     if (p === '/' || p.startsWith('/admin')) p = '/index.html'
@@ -383,7 +428,7 @@ function createApp({ db, deps = {} } = {}) {
     res.setHeader('x-content-type-options', 'nosniff')
     res.setHeader('referrer-policy', 'strict-origin-when-cross-origin')
     res.setHeader('x-frame-options', 'DENY')
-    res.setHeader('content-security-policy', "default-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://platform.twitter.com; script-src 'self' https://platform.twitter.com; style-src 'self' 'unsafe-inline'")
+    res.setHeader('content-security-policy', "default-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://platform.twitter.com https://syndication.twitter.com; script-src 'self' https://platform.twitter.com https://cdn.syndication.twimg.com; style-src 'self' 'unsafe-inline'")
     const url = new URL(req.url, 'http://local')
     try {
       if (url.pathname.startsWith('/api/')) {

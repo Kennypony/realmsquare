@@ -86,4 +86,62 @@ async function gnoswapTvl(fetcher = getJson) {
   } catch (e) { return fail('DefiLlama', e) }
 }
 
-module.exports = { gnotPrice, exchangeTickers, koreanListings, gnoswapTvl, EXCHANGES }
+// ---------- 그래프용 이력 (읽기 전용 공개 API) ----------
+const toPoints = (arr) => arr.filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v)).sort((a, b) => a.t - b.t)
+const DAYS = [7, 30, 90]
+const pickDays = (d) => (DAYS.includes(Number(d)) ? Number(d) : 30)
+
+async function gnotPriceHistory(fetcher = getJson, days = 30) {
+  days = pickDays(days)
+  try {
+    const j = await fetcher(`https://coins.llama.fi/chart/coingecko:gno-land?span=${days}&period=1d`)
+    const pts = toPoints((j?.coins?.['coingecko:gno-land']?.prices || []).map((p) => ({ t: Number(p.timestamp) * 1000, v: Number(p.price) })))
+    if (pts.length < 2) throw new Error('history missing')
+    return ok({ points: pts, unit: 'usd', days }, 'DefiLlama')
+  } catch (e1) {
+    try {
+      const j = await fetcher(`https://api.coingecko.com/api/v3/coins/gno-land/market_chart?vs_currency=usd&days=${days}&interval=daily`)
+      const pts = toPoints((j?.prices || []).map(([t, v]) => ({ t: Number(t), v: Number(v) })))
+      if (pts.length < 2) throw new Error('history missing')
+      return ok({ points: pts, unit: 'usd', days }, 'CoinGecko')
+    } catch (e2) { return fail('DefiLlama · CoinGecko', e2) }
+  }
+}
+
+async function gnoswapTvlHistory(fetcher = getJson, days = 30) {
+  days = pickDays(days)
+  try {
+    const j = await fetcher('https://api.llama.fi/protocol/gnoswap')
+    const all = toPoints((Array.isArray(j?.tvl) ? j.tvl : []).map((p) => ({ t: Number(p.date) * 1000, v: Number(p.totalLiquidityUSD) })))
+    const from = Date.now() - days * 86400_000
+    const pts = all.filter((p) => p.t >= from)
+    if (pts.length < 2) throw new Error('history missing')
+    return ok({ points: pts, unit: 'usd', days }, 'DefiLlama')
+  } catch (e) { return fail('DefiLlama', e) }
+}
+
+// 공식 저장소 gnolang/gno 의 공개 릴리스 피드 (GitHub 가 제공하는 Atom). 제목·링크·날짜만 읽는다.
+const RELEASES_FEED = 'https://github.com/gnolang/gno/releases.atom'
+function parseReleases(xml, max = 5) {
+  const out = []
+  const dec = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim()
+  for (const m of String(xml || '').matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const e = m[1]
+    const title = dec(e.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1] || '')
+    const url = e.match(/<link[^>]*href="([^"]+)"/)?.[1] || ''
+    const date = e.match(/<updated>([^<]+)<\/updated>/)?.[1] || ''
+    if (!title || !/^https:\/\/github\.com\/gnolang\/gno\/releases\/tag\/[A-Za-z0-9._\-\/]+$/.test(url)) continue
+    out.push({ title: title.slice(0, 120), url, date: Date.parse(date) || null })
+    if (out.length >= max) break
+  }
+  return out
+}
+async function gnoReleases(fetcher = getJson) {
+  try {
+    const list = parseReleases(await fetcher(RELEASES_FEED, { as: 'text' }))
+    if (!list.length) throw new Error('feed empty')
+    return ok(list, 'GitHub gnolang/gno releases (Atom)')
+  } catch (e) { return fail('GitHub gnolang/gno releases', e) }
+}
+
+module.exports = { gnotPrice, exchangeTickers, koreanListings, gnoswapTvl, gnotPriceHistory, gnoswapTvlHistory, parseReleases, gnoReleases, EXCHANGES }

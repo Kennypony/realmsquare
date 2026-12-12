@@ -129,3 +129,27 @@ test('Turso 연결: 요청 형식과 응답 해석 (가짜 응답)', async () =>
   const bad = tursoDriver('libsql://x.turso.io', 'secret-token', async () => ({ ok: false, status: 401 }))
   await assert.rejects(bad.exec('SELECT 1'), (e) => !e.message.includes('secret-token'))
 })
+
+test('공식 릴리스 피드: gnolang/gno 릴리스 링크만, 최대 5개', () => {
+  const xml = '<feed><entry><title>chain/test11 &amp; more</title><link rel="alternate" href="https://github.com/gnolang/gno/releases/tag/chain/test11"/><updated>2026-12-01T00:00:00Z</updated></entry>' +
+    '<entry><title>v1.8.1</title><link href="https://github.com/gnolang/gno/releases/tag/v1.8.1"/><updated>2026-11-01T00:00:00Z</updated></entry>' +
+    '<entry><title>evil</title><link href="https://evil.example/x"/></entry></feed>'
+  const r = M.parseReleases(xml)
+  assert.equal(r.length, 2) // evil 링크는 버림
+  assert.equal(r[0].title, 'chain/test11 & more')
+  assert.deepEqual(r[1], { title: 'v1.8.1', url: 'https://github.com/gnolang/gno/releases/tag/v1.8.1', date: Date.parse('2026-11-01T00:00:00Z') })
+})
+
+test('이력 그래프: 실패하면 no_data, CoinGecko 대체', async () => {
+  const fail = async () => { throw new Error('down') }
+  assert.equal((await M.gnotPriceHistory(fail)).status, 'no_data')
+  assert.equal((await M.gnoswapTvlHistory(fail)).status, 'no_data')
+  const cg = async (u) => { if (u.includes('llama')) throw new Error('x'); return { prices: [[2, 0.3], [1, 0.2]] } }
+  const r = await M.gnotPriceHistory(cg, 999)
+  assert.equal(r.source, 'CoinGecko')
+  assert.equal(r.data.days, 30)
+  assert.deepEqual(r.data.points.map((p) => p.v), [0.2, 0.3])
+  const now = Date.now() / 1000
+  const tvl = async () => ({ tvl: [{ date: now - 200 * 86400, totalLiquidityUSD: 1 }, { date: now - 86400, totalLiquidityUSD: 5 }, { date: now, totalLiquidityUSD: 6 }] })
+  assert.equal((await M.gnoswapTvlHistory(tvl, 7)).data.points.length, 2)
+})

@@ -23,11 +23,15 @@ function fakeChain() {
       else if (data.includes('.StreakOf(')) out = '(2 int)\n(5 int)\n(9 int)'
       else if (data.includes('.BadgesOf(')) out = '("1,3" string)'
       else if (data.includes('.IsMember(')) out = '(true bool)'
+      else if (data.includes('.Today()')) out = '(20800 int)'
+      else if (data.includes('.CountOn(')) out = '(7 int)'
       else throw new Error('unexpected query ' + data)
       return { result: { response: { ResponseBase: { Data: Buffer.from(out).toString('base64') } } } }
     }
     if (url.endsWith('/status')) return { result: { sync_info: { latest_block_height: '123456', latest_block_time: '2026-12-12T00:00:00Z' } } }
     if (url.includes('coins.llama.fi/prices')) return { coins: { 'coingecko:gno-land': { price: 0.5 } } }
+    if (url.includes('coins.llama.fi/chart')) return { coins: { 'coingecko:gno-land': { prices: [{ timestamp: 1700000000, price: 0.4 }, { timestamp: 1700086400, price: 0.45 }] } } }
+    if (url.includes('/blockchain?')) return { result: { block_metas: [{ header: { height: '123455', time: '2026-12-12T00:00:00Z', num_txs: '2' } }, { header: { height: '123456', time: '2026-12-12T00:00:05Z', num_txs: '0' } }] } }
     throw new Error('offline in test: ' + url)
   }
   return { chain, fetcher }
@@ -75,6 +79,13 @@ test('회원가입 → 로그인 → 복구 코드 → 지갑 연결 확인', as
   const onchain = await s.call('/api/onchain/me', { token })
   assert.deepEqual([onchain.body.streak, onchain.body.best, onchain.body.total], [2, 5, 9])
   assert.deepEqual(onchain.body.badges, ['1', '3'])
+  const board = await s.call('/api/onchain/board', { token })
+  assert.equal(board.body.today, 20800)
+  assert.equal(board.body.days.length, 14)
+  assert.equal(board.body.days[13].day, 20800)
+  assert.ok(board.body.days.every((d) => d.on === true)) // 가짜 체인은 CheckInsBetween 이 늘 4
+  assert.equal(board.body.countToday, 7)
+  assert.equal((await s.call('/api/onchain/board')).status, 401)
 
   const rec = await s.call('/api/auth/recover', { method: 'POST', body: { username: 'chan01', code: su.body.recovery_code, newPassword: 'newpass99' } })
   assert.equal(rec.status, 200)
@@ -166,4 +177,23 @@ test('보안 헤더와 정적 파일', async (t) => {
   assert.match(r.headers.get('content-security-policy'), /default-src 'self'/)
   assert.equal(r.headers.get('x-frame-options'), 'DENY')
   assert.ok(!JSON.stringify(r.body).includes('test-secret'))
+})
+
+test('그래프: 가격 이력·최근 블록은 값과 출처, TVL 은 실패 시 no_data, 모르는 종류는 404', async (t) => {
+  const s = await boot()
+  t.after(s.close)
+  const p = await s.call('/api/chart/price?days=7')
+  assert.equal(p.body.status, 'ok')
+  assert.equal(p.body.data.points.length, 2)
+  assert.equal(p.body.data.days, 7)
+  assert.equal(p.body.source, 'DefiLlama')
+  const b = await s.call('/api/chart/block')
+  assert.equal(b.body.status, 'ok')
+  assert.equal(b.body.data.avgBlockSec, 5)
+  assert.equal(b.body.data.points[0].v, 2)
+  assert.equal((await s.call('/api/chart/tvl')).body.status, 'no_data')
+  assert.equal((await s.call('/api/chart/evil')).status, 404)
+  const d = await s.call('/api/dashboard')
+  assert.equal(d.body.releases.status, 'no_data')
+  assert.ok(d.body.links.every((l) => /^https:\/\//.test(l.url)))
 })

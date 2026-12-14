@@ -9,7 +9,7 @@ A fan hub for the Korean gno.land community. Membership, daily check-ins, commun
 
 ## 바로 보기 / Live
 - 사이트 / Site: https://realmsquare.vercel.app
-- 데모 영상 / Demo video (70 s): https://youtu.be/sZN06NNOwvc · 원본과 자막 / source & subtitles: [`video/`](video/)
+- 데모 영상 / Demo video (70 s): https://youtu.be/WTv1L9hB9BE · 원본과 자막 / source & subtitles: [`video/`](video/)
 - Onyx 테스트넷 렐름 4개 (2026-12-14 승인, 가동 중 / approved and live):
   [members](https://onyx.testnets.gno.land/r/g1ldzsl82l0tfe2gd6j2gzc9tse5t66hr476ns09/realmsquare/members) ·
   [quest](https://onyx.testnets.gno.land/r/g1ldzsl82l0tfe2gd6j2gzc9tse5t66hr476ns09/realmsquare/quest) ·

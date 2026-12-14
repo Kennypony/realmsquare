@@ -1,0 +1,27 @@
+1
+00:00:00,600 --> 00:00:04,600
+Realm Square is an unofficial Gno.land fan hub.
+
+2
+00:00:05,600 --> 00:00:14,600
+Realm Square is an unofficial fan hub for Gno.land users in Korea.
+
+3
+00:00:15,600 --> 00:00:25,600
+Five wallet steps. Every signature happens in your own Adena wallet.
+
+4
+00:00:26,600 --> 00:00:36,600
+Stamp attendance daily. Records are registered only with your own signature.
+
+5
+00:00:37,600 --> 00:00:47,600
+The first contest is being prepared. Meetup badges use an on-site code.
+
+6
+00:00:48,600 --> 00:00:59,600
+All four realms are approved and live on the Onyx testnet.
+
+7
+00:01:00,600 --> 00:01:09,600
+Not affiliated with the Gno.land team. We never ask for seed phrases or private keys.

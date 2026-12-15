@@ -487,7 +487,7 @@ async function checkinBoard(fresh = false) {
     const dt = new Date(x.day * 86400000)
     return el('div', { class: 'cell' + (x.on ? ' on' : '') + (x.day === today ? ' today' : '') },
       el('span', { class: 'dow' }, dows[dt.getUTCDay()]), el('span', { class: 'date' }, `${dt.getUTCMonth() + 1}/${dt.getUTCDate()}`),
-      x.on ? el('span', { class: 'stamp' }, el('img', { src: 'img/logo.webp', alt: '', width: '34', height: '28' }), 'GM') : null)
+      x.on ? el('span', { class: 'stamp' }, el('img', { src: 'img/mascot-lantern.webp', alt: '', width: '30', height: '42' })) : null)
   })
   const doneToday = days.find((x) => x.day === today)?.on
   const statBox = (label, v, cls = '') => el('div', { class: 'b-stat ' + cls }, el('span', {}, label), el('b', {}, `${v ?? 0}${t('days')}`))

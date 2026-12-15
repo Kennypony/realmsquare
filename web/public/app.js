@@ -502,7 +502,7 @@ async function checkinBoard(fresh = false) {
     el('div', { class: 'board-head' }, el('h3', {}, t('board_title')), data ? el('span', { class: 'pill gold' }, `${t('board_count')} ${data.countToday}${t('people')}`) : null),
     el('div', { class: 'b-stats' }, statBox(t('streak'), stats?.streak, 'hot'), statBox(t('best'), stats?.best), statBox(t('total'), stats?.total)),
     el('div', { class: 'cells' }, cells),
-    note,
+    ...(note ? [note] : []),
     el('div', { class: 'board-foot' }, btn))
   return wrap
 }
